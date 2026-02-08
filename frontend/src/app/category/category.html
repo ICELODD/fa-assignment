@@ -1,0 +1,34 @@
+<div class="container">
+  <!-- Form -->
+  <div class="form-box">
+    <h3>Add Category</h3>
+    <form (ngSubmit)="createCategory()">
+      <input type="text" [(ngModel)]="newCategory.name" name="name" placeholder="Category name" required/>
+      <button type="submit" class="btn add">Add</button>
+    </form>
+  </div>
+
+  <!-- Table -->
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Delete</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (category of categoryList; track $index) {
+        <tr>
+          <td>{{ category.name }}</td>
+          <td>
+            <button class="btn delete" (click)="onDelete(category)">
+              Delete
+            </button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,140 @@
+<div class="container">
+  <!-- Form -->
+    <div class="form-box">
+        <h3>Add Product</h3>
+        <form (ngSubmit)="createProduct()">
+            <input type="text" [(ngModel)]="newProduct.name" name="name" placeholder="Name" required/>
+            @if (newProduct.name == '') {
+                <small class="error-text">
+                    Name is required
+                </small>
+            }
+
+            <input type="text" [(ngModel)]="newProduct.sku" name="sku" placeholder="SKU" minlength="3" required/>
+            @if (newProduct.sku == '' && newProduct.sku.length < 3) {
+                <small class="error-text">
+                    SKU is required and must be at least 3 characters
+                </small>
+            }
+
+            <input type="number" [(ngModel)]="newProduct.price" name="price" placeholder="Price" required/>
+            @if (newProduct.price <= 0) {
+                <small class="error-text">
+                    Price must be greater than 0
+                </small>
+            }
+
+            <input type="number" [(ngModel)]="newProduct.stock" name="stock" placeholder="Stock" required/>
+            @if (newProduct.stock < 0) {
+                <small class="error-text">
+                    Stock cannot be negative
+                </small>
+            }
+
+            <select [(ngModel)]="newProduct.categoryId" name="categoryId" required>
+                <option value="0">Select Category</option>
+                @for (category of categoryList; track category.id) {
+                    <option [value]="category.id"> {{ category.name }} </option>
+                }
+            </select>
+            @if (newProduct.categoryId == 0) {
+                <small class="error-text">
+                    Please select a category
+                </small>
+            }
+        
+            <button type="submit" class="btn add">Add</button>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="table-box">
+        <!-- Search & Filter -->
+        <div class="search-bar">
+          <input type="text" placeholder="Search by name or SKU..." [(ngModel)]="searchKeyword" (ngModelChange)="onSearchChange()"/>
+        
+          <select [(ngModel)]="selectedCategoryId" (change)="getAllProduct()">
+            <option [value]="0">All Categories</option>
+            @for (category of categoryList; track category.id) {
+              <option [value]="category.id"> {{ category.name }} </option>
+            }
+          </select>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>New Price</th>
+                    <th>Sell</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (product of productList; track product.id) {
+                <tr [ngStyle]="{'background-color': product.stock == 0 ? '#E8B5B5' : ''}">
+                    <td>{{ product.sku }}</td>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.categoryName }}</td>
+                    <td>{{ product.price}}</td>
+                    <td [ngClass]="product.stock < 10 ? 'low-stock':''">{{ product.stock }}</td>
+                    <td>
+                        <input type="number" [(ngModel)]="product.newPrice" class="price-input" placeholder="New price"/>
+                    </td>
+                    <td>
+                        <button class="btn sell" [disabled]="product.stock == 0" (click)="openSellPopup(product)">
+                          Sell
+                        </button>
+                    </td>
+                    <td>
+                        <button class="btn delete" (click)="onDelete(product)">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+                }
+            </tbody>
+
+            <tfoot>
+              <tr>
+                <td colspan="3"><strong>Total</strong></td>
+                <td>{{ totalValue }}</td>
+                <td>{{ totalQuantity }}</td>
+                <td colspan="2">
+                    <button class="btn update" (click)="updatePrices()">
+                        Update Prices
+                    </button>
+                </td>
+              </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- Sell Popup -->
+@if(showSellPopup) {
+    <div class="popup-overlay">
+      <div class="popup-box">
+        <h3>Sell Product</h3>
+
+        <p><strong>{{ selectedProduct?.name }}</strong></p>
+        <p>Stock: {{ selectedProduct?.stock }}</p>
+
+        <input
+          type="number"
+          [(ngModel)]="sellQuantity"
+          min="1"
+          [max]="selectedProduct?.stock"
+          placeholder="Quantity"
+        />
+
+        <div class="popup-actions">
+          <button class="btn sell" (click)="confirmSell()">Confirm</button>
+          <button class="btn delete" (click)="closeSellPopup()">Cancel</button>
+        </div>
+      </div>
+    </div>
+}
